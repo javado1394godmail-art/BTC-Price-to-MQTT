@@ -1,0 +1,20 @@
+name: BTC Monitor v7 - Multi Asset OHLC
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: btc-v7-candles
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MQTT publisher
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq mosquitto-clients
+      - name: Publish retained OHLC to two brokers
+        run: python3 scripts/publish_candles_v7.py
